@@ -117,6 +117,16 @@ uint16_t CRC16::get(){
   return (reflectOut?reflect(crc):crc)^xorOut;
 }
 
+uint16_t CRC16::calculate(const uint8_t *data, uint32_t len){
+  clear();
+  for(uint32_t i = 0; i < len; i++) updateRaw(data[i]);
+  return get();
+}
+
+uint16_t CRC16::calculate(uint8_t *data, uint32_t len){
+  return calculate((const uint8_t*)data, len);
+}
+
 void CRC16::update(uint8_t data){
   if(CRCUseCache){
     updateFast(data);

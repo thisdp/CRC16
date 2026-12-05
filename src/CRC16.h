@@ -38,6 +38,9 @@ public:
   uint16_t reflect(uint16_t data);
   uint16_t get();
   void clear();
+  /* One-shot: reset, feed the whole buffer, return the result. */
+  uint16_t calculate(const uint8_t* data, uint32_t len);
+  uint16_t calculate(uint8_t* data, uint32_t len);
 private:
   uint16_t *CRC16CRCCache;
   bool CRCUseCache;
