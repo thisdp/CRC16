@@ -1,4 +1,5 @@
 #include "CRC16.h"
+#include "hal/CRC16HardwareDefault.h"
 
 #pragma pack(push)
 #pragma pack(1)
@@ -73,11 +74,12 @@ CRC16::~CRC16(){
   if(CRC16CRCCache) delete CRC16CRCCache;
 }
 
-CRC16::CRC16(CRC16Model cfg, bool useCache){
+CRC16::CRC16(CRC16Model cfg, bool useCache, bool useHardware){
   config = cfg;
   crc = xorIn;
   CRC16CRCCache = 0;
   CRCUseCache = useCache;
+  hw = useHardware ? CRC16DefaultHardware() : 0;
   if(useCache){
     CRC16GenerateReflectCache();
     CRC16CRCCache = new uint16_t[256];
@@ -87,7 +89,7 @@ CRC16::CRC16(CRC16Model cfg, bool useCache){
   }
 }
 
-CRC16::CRC16(uint8_t _reflectIn, uint8_t _reflectOut, uint16_t _polynomial, uint16_t _xorIn, uint16_t _xorOut, bool useCache){
+CRC16::CRC16(uint8_t _reflectIn, uint8_t _reflectOut, uint16_t _polynomial, uint16_t _xorIn, uint16_t _xorOut, bool useCache, bool useHardware){
   reflectIn = _reflectIn;
   reflectOut = _reflectOut;
   polynomial = _polynomial;
@@ -95,6 +97,7 @@ CRC16::CRC16(uint8_t _reflectIn, uint8_t _reflectOut, uint16_t _polynomial, uint
   xorOut = _xorOut;
   crc = xorIn;
   CRCUseCache = useCache;
+  hw = useHardware ? CRC16DefaultHardware() : 0;
   if(useCache){
     CRC16GenerateReflectCache();
     CRC16CRCCache = new uint16_t[256];
@@ -118,6 +121,9 @@ uint16_t CRC16::get(){
 }
 
 uint16_t CRC16::calculate(const uint8_t *data, uint32_t len){
+  if(hw){                       /* optional hardware acceleration */
+    return hw->calculate(config, data, len);
+  }
   clear();
   for(uint32_t i = 0; i < len; i++) updateRaw(data[i]);
   return get();
